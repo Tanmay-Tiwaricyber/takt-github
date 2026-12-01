@@ -30,3 +30,30 @@ npm run dev
 ```
 
 Then open **http://localhost:3000**.
+
+## Android debug APK
+
+The Android app packages the web interface, **not** the Python media engine.
+Run the backend on a computer reachable from your phone, and tap **Server** in
+TAKT to enter its address (for example `http://192.168.1.10:8000`). Phone and
+computer can be on the same trusted Wi-Fi. The backend saves files on the
+computer; use **Save File** in the queue to copy a completed download to the
+phone's Downloads folder. `127.0.0.1` on a phone refers to the phone itself.
+
+To accept connections from the phone, start the backend on the computer with:
+
+```sh
+cd backend
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+The backend has no authentication and permissive CORS, so **do not expose it
+to the public internet**. Use a trusted private network and firewall access to
+trusted devices. HTTP traffic is unencrypted; use an authenticated HTTPS proxy
+if connections must traverse an untrusted network.
+
+To build `TAKT-debug.apk`, install Node.js 22, JDK 17, Android SDK platform 34,
+Android build-tools 34.0.0 and `zip`, set `ANDROID_SDK_ROOT`, then run
+`./android-native/build-apk.sh`. The package supports Android 10 and newer.
+It is signed with a locally generated debug key and is not a Play Store release;
+APKs signed by different keys cannot update one another.
