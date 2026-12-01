@@ -1,0 +1,9 @@
+{
+  "appId": "com.takt.mediaconsole",
+  "appName": "TAKT",
+  "webDir": "out",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}
