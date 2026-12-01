@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .next/
 out/
 .venv/
@@ -10,3 +10,8 @@ build_setup/
 *.spec
 *.pyc
 .DS_Store
+
+# Generated Android packages
+*.apk
+*.apk.idsig
+frontend/next-env.d.ts

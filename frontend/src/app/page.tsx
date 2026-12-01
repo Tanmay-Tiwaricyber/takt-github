@@ -18,6 +18,7 @@ import {
   Home,
   Layers,
   Globe,
+  Settings,
 } from "lucide-react";
 import {
   DownloadJob,
@@ -33,7 +34,6 @@ import { SupportedSites } from "@/components/SupportedSites";
 import { AsciiBackground } from "@/components/AsciiBackground";
 
 function resolveDefaultApiBase(): string {
-  if (process.env.NEXT_PUBLIC_API_BASE) return process.env.NEXT_PUBLIC_API_BASE;
   if (typeof window !== "undefined") {
     try {
       const custom = localStorage.getItem("takt_api_base");
@@ -41,7 +41,8 @@ function resolveDefaultApiBase(): string {
     } catch {
       // ignore
     }
-    if (window.location.port !== "3000" && window.location.protocol.startsWith("http")) {
+    if (process.env.NEXT_PUBLIC_API_BASE) return process.env.NEXT_PUBLIC_API_BASE;
+    if (window.location.hostname !== "takt.local" && window.location.port !== "3000" && window.location.protocol.startsWith("http")) {
       return window.location.origin;
     }
   }
@@ -51,6 +52,9 @@ function resolveDefaultApiBase(): string {
 const API_BASE = resolveDefaultApiBase();
 
 export default function WorkbenchPage() {
+  const [showServerSettings, setShowServerSettings] = useState(false);
+  const [serverUrl, setServerUrl] = useState("");
+  const [serverError, setServerError] = useState("");
   const [url, setUrl] = useState("");
   const [inspecting, setInspecting] = useState(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
@@ -391,6 +395,9 @@ export default function WorkbenchPage() {
         </div>
 
         <div className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <button type="button" onClick={() => { setServerUrl(API_BASE); setServerError(""); setShowServerSettings(true); }} className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#141416]/90 px-3 py-1 text-[#A1A1AA]" aria-label="Configure media engine">
+            <Settings className="h-3 w-3" /> Server
+          </button>
           <div className="hidden md:flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#141416]/90 px-3 py-1 text-[#A1A1AA]">
             <Cpu className="h-3 w-3 text-[#FF4D00]" />
             <span>yt-dlp {health?.yt_dlp_version ?? "—"}</span>
@@ -413,6 +420,29 @@ export default function WorkbenchPage() {
           </div>
         </div>
       </header>
+
+      {showServerSettings && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="server-title">
+          <form className="w-full max-w-md rounded-2xl border border-white/10 bg-[#141416] p-5" onSubmit={(event) => {
+            event.preventDefault();
+            try {
+              const parsed = new URL(serverUrl.trim());
+              if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) throw new Error();
+              localStorage.setItem("takt_api_base", parsed.origin);
+              window.location.reload();
+            } catch { setServerError("Enter a valid server address, for example http://192.168.1.10:8000"); }
+          }}>
+            <h2 id="server-title" className="text-lg font-semibold">Media engine server</h2>
+            <p className="mt-2 text-sm text-[#A1A1AA]">TAKT needs a separately running backend. Enter its address reachable from this device. Use a trusted private network.</p>
+            <input type="url" value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} placeholder="http://192.168.1.10:8000" className="mt-4 w-full rounded-lg border border-white/10 bg-[#09090B] p-3 text-sm" required />
+            {serverError && <p role="alert" className="mt-2 text-sm text-red-400">{serverError}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={() => setShowServerSettings(false)} className="rounded-lg px-4 py-2 text-sm text-[#A1A1AA]">Cancel</button>
+              <button type="submit" className="rounded-lg bg-[#FF4D00] px-4 py-2 text-sm font-semibold text-white">Save &amp; connect</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Main Workbench Container */}
       <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
